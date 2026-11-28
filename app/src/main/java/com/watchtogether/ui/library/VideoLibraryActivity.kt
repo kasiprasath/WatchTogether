@@ -15,6 +15,7 @@ import com.watchtogether.ui.setContentViewWithInsets
 import com.watchtogether.data.model.VideoItem
 import com.watchtogether.databinding.ActivityVideoLibraryBinding
 import com.watchtogether.ui.discovery.DiscoveryActivity
+import com.watchtogether.ui.library.VideoLibraryViewModel.Filter
 import com.watchtogether.ui.player.PlayerActivity
 import com.watchtogether.util.PermissionHelper
 import kotlinx.coroutines.launch
@@ -81,8 +82,9 @@ class VideoLibraryActivity : AppCompatActivity() {
             viewModel.loadVideos()
         }
 
-        binding.chipAll.setOnClickListener { viewModel.filterByFolder(null) }
-        binding.chipRecent.setOnClickListener { viewModel.showRecent() }
+        binding.chipGroupFolders.isSelectionRequired = true
+        binding.chipAll.setOnClickListener { viewModel.selectFilter(Filter.All) }
+        binding.chipRecent.setOnClickListener { viewModel.selectFilter(Filter.Recent) }
     }
 
     private fun observeState() {
@@ -117,11 +119,18 @@ class VideoLibraryActivity : AppCompatActivity() {
                 val chip = com.google.android.material.chip.Chip(this).apply {
                     text = folder
                     isCheckable = true
-                    setOnClickListener { viewModel.filterByFolder(folder) }
+                    setOnClickListener { viewModel.selectFilter(Filter.Folder(folder)) }
                 }
                 binding.chipGroupFolders.addView(chip)
             }
         }
+        val checkedChipId = when (val filter = state.filter) {
+            Filter.All -> binding.chipAll.id
+            Filter.Recent -> binding.chipRecent.id
+            is Filter.Folder -> binding.chipGroupFolders
+                .getChildAt(2 + state.folders.indexOf(filter.name)).id
+        }
+        binding.chipGroupFolders.check(checkedChipId)
     }
 
     private fun onVideoSelected(video: VideoItem) {
