@@ -2,7 +2,6 @@ package com.watchtogether.ui.discovery
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -11,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -83,7 +83,7 @@ class DiscoveryActivity : AppCompatActivity() {
 
     private fun setupUI() {
         binding.toolbar.menu.add(R.string.privacy_policy).setOnMenuItemClickListener {
-            val policy = Uri.parse("https://github.com/kasiprasath/WatchTogether/blob/main/PRIVACY.md")
+            val policy = "https://github.com/kasiprasath/WatchTogether/blob/main/PRIVACY.md".toUri()
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, policy))
             } catch (_: ActivityNotFoundException) {
