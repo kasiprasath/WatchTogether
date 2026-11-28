@@ -1,5 +1,6 @@
 package com.watchtogether.ui.discovery
 
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.Espresso.onView
@@ -13,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.watchtogether.R
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,10 +76,7 @@ class DiscoveryActivityDialogTest {
             .inRoot(isDialog())
             .perform(click())
 
-        // Activity should be finished/destroyed after clicking Yes
-        scenario.onActivity { activity ->
-            assert(activity.isFinishing) { "Activity should be finishing after clicking Yes" }
-        }
+        assertEquals(Lifecycle.State.DESTROYED, scenario.state)
     }
 
     @Test
@@ -99,23 +98,22 @@ class DiscoveryActivityDialogTest {
     }
 
     @Test
-    fun exitDialog_notDuplicated_onRapidBackPresses() {
-        // First back press — dialog appears
+    fun exitDialog_notDuplicated_whenActivityBackCallbackRunsAgain() {
         Espresso.pressBack()
 
         onView(withText(R.string.exit_dialog_title))
             .inRoot(isDialog())
             .check(matches(isDisplayed()))
 
-        // Second back press while dialog is showing — should not create a second dialog
-        // (the OnBackPressedCallback fires again, but showExitConfirmationDialog guards
-        // against showing if exitDialog?.isShowing == true)
-        Espresso.pressBack()
+        // Invoke the Activity callback while the dialog owns focus.
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
-        // There should still be exactly one dialog visible
         onView(withText(R.string.exit_dialog_title))
             .inRoot(isDialog())
             .check(matches(isDisplayed()))
+
+        Espresso.pressBack()
+        onView(withText(R.string.exit_dialog_title)).check(doesNotExist())
     }
 
     @Test
