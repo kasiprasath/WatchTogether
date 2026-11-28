@@ -19,6 +19,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.watchtogether.R
+import com.watchtogether.ui.setContentViewWithInsets
 import com.watchtogether.data.model.SyncMessage
 import com.watchtogether.databinding.ActivityPlayerBinding
 import com.watchtogether.debug.AppLogger
@@ -95,7 +96,7 @@ class PlayerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityPlayerBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentViewWithInsets(binding.root)
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
@@ -300,7 +301,7 @@ class PlayerActivity : AppCompatActivity() {
 
                             binding.errorText.visibility = View.VISIBLE
                             if (DebugConfig.isTestMode()) {
-                                binding.errorText.text = "$errorMsg\n\n$diagnosis"
+                                binding.errorText.text = getString(R.string.playback_error_debug, errorMsg, diagnosis)
                             } else {
                                 binding.errorText.text = getString(R.string.playback_error, error.message ?: "Unknown error")
                             }
@@ -381,7 +382,7 @@ class PlayerActivity : AppCompatActivity() {
                         runOnUiThread {
                             val count = streamingService?.syncClientCount ?: 0
                             binding.connectionInfo.text = if (count > 0) {
-                                getString(R.string.viewers_connected, count)
+                                resources.getQuantityString(R.plurals.viewers_connected, count, count)
                             } else {
                                 getString(R.string.waiting_for_viewers)
                             }
@@ -704,7 +705,7 @@ class PlayerActivity : AppCompatActivity() {
     private fun showCountdownOverlay(seconds: Int) {
         runOnUiThread {
             binding.countdownOverlay.visibility = View.VISIBLE
-            binding.countdownNumber.text = seconds.toString()
+            binding.countdownNumber.text = getString(R.string.countdown_number, seconds)
             binding.countdownLabel.text = if (seconds > 0) {
                 getString(R.string.lobby_starting_in, seconds)
             } else {

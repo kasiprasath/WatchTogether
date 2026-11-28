@@ -2,6 +2,7 @@ package com.watchtogether.data.repository
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -52,7 +53,7 @@ class ConnectionHistoryManager(context: Context) {
     }
 
     fun clearAll() {
-        prefs.edit().remove(KEY_HISTORY).apply()
+        prefs.edit { remove(KEY_HISTORY) }
     }
 
     private fun saveEntries(entries: List<ConnectionHistoryEntry>) {
@@ -65,7 +66,7 @@ class ConnectionHistoryManager(context: Context) {
             }
             array.put(obj)
         }
-        prefs.edit().putString(KEY_HISTORY, array.toString()).apply()
+        prefs.edit { putString(KEY_HISTORY, array.toString()) }
     }
 
     companion object {

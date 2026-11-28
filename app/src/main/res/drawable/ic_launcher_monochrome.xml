@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.55"
+        android:scaleY="0.55"
+        android:translateX="24.3"
+        android:translateY="24.3">
+        <!-- Rounded screen/display shape -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M20,28C20,22.48 24.48,18 30,18h48c5.52,0 10,4.48 10,10v40c0,5.52 -4.48,10 -10,10H30c-5.52,0 -10,-4.48 -10,-10V28z M46,34v28l22,-14z"
+            android:fillType="evenOdd"
+           />
+        <!-- Left person silhouette -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M36,86c0,-4.42 3.58,-8 8,-8s8,3.58 8,8"
+           />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M44,73a5,5 0,1 0,0 0.01"
+           />
+        <!-- Right person silhouette -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M56,86c0,-4.42 3.58,-8 8,-8s8,3.58 8,8"
+           />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M64,73a5,5 0,1 0,0 0.01"
+           />
+        <!-- Connection line between people -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:pathData="M49,76h10"
+            android:strokeAlpha="0.7"/>
+    </group>
+</vector>

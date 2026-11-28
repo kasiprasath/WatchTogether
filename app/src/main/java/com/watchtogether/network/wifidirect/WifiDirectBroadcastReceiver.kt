@@ -4,10 +4,10 @@ import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.net.NetworkInfo
 import android.net.wifi.p2p.WifiP2pDevice
+import android.net.wifi.p2p.WifiP2pInfo
 import android.net.wifi.p2p.WifiP2pManager
-import android.os.Build
+import androidx.core.content.IntentCompat
 import com.watchtogether.debug.AppLogger
 import com.watchtogether.debug.LogTag
 
@@ -37,14 +37,13 @@ class WifiDirectBroadcastReceiver(
             }
 
             WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION -> {
-                val networkInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    intent.getParcelableExtra(WifiP2pManager.EXTRA_NETWORK_INFO, NetworkInfo::class.java)
-                } else {
-                    @Suppress("DEPRECATION")
-                    intent.getParcelableExtra(WifiP2pManager.EXTRA_NETWORK_INFO)
-                }
+                val p2pInfo = IntentCompat.getParcelableExtra(
+                    intent,
+                    WifiP2pManager.EXTRA_WIFI_P2P_INFO,
+                    WifiP2pInfo::class.java
+                )
 
-                if (networkInfo?.isConnected == true) {
+                if (p2pInfo?.groupFormed == true) {
                     manager?.requestConnectionInfo(channel, wifiDirectManager.connectionInfoListener)
                 } else {
                     AppLogger.d(LogTag.WIFI_DIRECT, "Wi-Fi Direct disconnected by remote")
@@ -57,15 +56,11 @@ class WifiDirectBroadcastReceiver(
             }
 
             WifiP2pManager.WIFI_P2P_THIS_DEVICE_CHANGED_ACTION -> {
-                val device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    intent.getParcelableExtra(
-                        WifiP2pManager.EXTRA_WIFI_P2P_DEVICE,
-                        WifiP2pDevice::class.java
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    intent.getParcelableExtra(WifiP2pManager.EXTRA_WIFI_P2P_DEVICE)
-                }
+                val device = IntentCompat.getParcelableExtra(
+                    intent,
+                    WifiP2pManager.EXTRA_WIFI_P2P_DEVICE,
+                    WifiP2pDevice::class.java
+                )
                 device?.let { wifiDirectManager.updateThisDevice(it) }
             }
         }

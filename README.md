@@ -108,10 +108,10 @@ app/src/main/java/com/watchtogether/
 
 ## Requirements
 
-- Android Studio Hedgehog (2023.1.1) or later
-- Kotlin 1.9+
+- Android Studio with Android Gradle Plugin 8.13 support
+- JDK 17 and Android SDK Platform 36
 - Min SDK: 24 (Android 7.0)
-- Target SDK: 34 (Android 14)
+- Target SDK: 36 (Android 16)
 - Two Android devices with Wi-Fi Direct support
 
 ## Setup Instructions
@@ -157,17 +157,28 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`
 ```
 Output: `app/build/outputs/apk/release/app-release-unsigned.apk`
 
-For signed release builds, configure signing in `app/build.gradle.kts`:
-```kotlin
-signingConfigs {
-    create("release") {
-        storeFile = file("your-keystore.jks")
-        storePassword = "your-store-password"
-        keyAlias = "your-key-alias"
-        keyPassword = "your-key-password"
-    }
-}
+### Google Play bundle
+
+Use the registered upload key for an existing Play listing. For a new listing, create an upload key and keep a private backup for future updates.
+Save the signing settings in a local, gitignored `keystore.properties` in the repository root:
+
+```properties
+storeFile=/absolute/path/to/upload.jks
+storePassword=your-store-password
+keyAlias=your-upload-key-alias
+keyPassword=your-key-password
 ```
+
+For CI, set `WATCHTOGETHER_UPLOAD_STORE_FILE`, `WATCHTOGETHER_UPLOAD_STORE_PASSWORD`, `WATCHTOGETHER_UPLOAD_KEY_ALIAS`, and `WATCHTOGETHER_UPLOAD_KEY_PASSWORD` as environment variables.
+
+```bash
+./gradlew lintRelease testDebugUnitTest bundleRelease
+jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+```
+
+Verify that the output says `jar verified` before uploading the bundle. A build without signing settings produces an unsigned bundle for local build verification.
+Create a new listing and upload the first signed bundle in [Google Play Console](https://play.google.com/console/).
+Before a production submission, complete the store listing, [privacy policy](PRIVACY.md), Data safety, content rating, video access and connected-device foreground service declarations. Test discovery, streaming, and playback sync on two phones.
 
 ## Battery Optimization
 
@@ -186,7 +197,8 @@ signingConfigs {
 | `ACCESS_WIFI_STATE` / `CHANGE_WIFI_STATE` | Wi-Fi Direct connection |
 | `ACCESS_FINE_LOCATION` | Required for Wi-Fi Direct peer discovery (Android < 13) |
 | `NEARBY_WIFI_DEVICES` | Wi-Fi Direct peer discovery (Android 13+) |
-| `READ_EXTERNAL_STORAGE` / `READ_MEDIA_VIDEO` | Access local video files |
+| `READ_EXTERNAL_STORAGE` / `READ_MEDIA_VIDEO` | Browse local videos when the host opens the video library |
+| `READ_MEDIA_VISUAL_USER_SELECTED` | Limit the library to videos selected by the user on Android 14+ |
 | `INTERNET` | Local network communication only (no cloud) |
 | `FOREGROUND_SERVICE` | Streaming service notification |
 | `POST_NOTIFICATIONS` | Show streaming status notification |

@@ -1,6 +1,6 @@
 package com.watchtogether.ui.debug
 
-import android.graphics.Color
+import androidx.core.graphics.toColorInt
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.TextView
@@ -27,11 +27,11 @@ class LogAdapter : ListAdapter<LogEntry, LogAdapter.LogViewHolder>(LogDiffCallba
     }
 
     private fun getColorForLevel(level: LogEntry.Level): Int = when (level) {
-        LogEntry.Level.DEBUG -> Color.parseColor("#8BC34A")
-        LogEntry.Level.INFO -> Color.parseColor("#03A9F4")
-        LogEntry.Level.WARN -> Color.parseColor("#FFC107")
-        LogEntry.Level.ERROR -> Color.parseColor("#F44336")
-        LogEntry.Level.CRASH -> Color.parseColor("#FF0000")
+        LogEntry.Level.DEBUG -> "#8BC34A".toColorInt()
+        LogEntry.Level.INFO -> "#03A9F4".toColorInt()
+        LogEntry.Level.WARN -> "#FFC107".toColorInt()
+        LogEntry.Level.ERROR -> "#F44336".toColorInt()
+        LogEntry.Level.CRASH -> "#FF0000".toColorInt()
     }
 
     class LogDiffCallback : DiffUtil.ItemCallback<LogEntry>() {

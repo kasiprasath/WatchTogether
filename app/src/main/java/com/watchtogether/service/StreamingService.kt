@@ -168,8 +168,8 @@ class StreamingService : Service() {
         )
 
         return NotificationCompat.Builder(this, WatchTogetherApp.CHANNEL_STREAMING)
-            .setContentTitle("WatchTogether")
-            .setContentText("Streaming video to connected devices")
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.streaming_notification_text))
             .setSmallIcon(R.drawable.ic_stream)
             .setContentIntent(pendingIntent)
             .setOngoing(true)

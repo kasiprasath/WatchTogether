@@ -9,10 +9,12 @@ import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import com.watchtogether.R
+import com.watchtogether.ui.setContentViewWithInsets
 import com.watchtogether.app.WatchTogetherApp
 import com.watchtogether.databinding.ActivityDebugBinding
 import com.watchtogether.debug.LogEntry
@@ -37,7 +39,7 @@ class DebugActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityDebugBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentViewWithInsets(binding.root)
 
         setupToolbar()
         setupTabs()
@@ -195,12 +197,9 @@ class DebugActivity : AppCompatActivity() {
             packageManager.getPackageInfo(packageName, 0).versionName
         } catch (e: Exception) { "unknown" }
         val versionCode = try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                packageManager.getPackageInfo(packageName, 0).longVersionCode.toString()
-            } else {
-                @Suppress("DEPRECATION")
-                packageManager.getPackageInfo(packageName, 0).versionCode.toString()
-            }
+            PackageInfoCompat.getLongVersionCode(
+                packageManager.getPackageInfo(packageName, 0)
+            ).toString()
         } catch (e: Exception) { "unknown" }
 
         binding.txtAppInfo.text = getString(

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Primary colors -->
-    <color name="seed">#6750A4</color>
 
     <!-- Material 3 light theme colors -->
     <color name="md_theme_light_primary">#6750A4</color>
