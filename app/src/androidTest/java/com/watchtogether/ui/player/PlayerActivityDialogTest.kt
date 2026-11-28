@@ -1,6 +1,7 @@
 package com.watchtogether.ui.player
 
 import android.content.Intent
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso
@@ -16,6 +17,7 @@ import androidx.test.filters.LargeTest
 import com.watchtogether.R
 import com.watchtogether.ui.discovery.DiscoveryActivity
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -107,10 +109,9 @@ class PlayerActivityDialogTest {
         onView(withText(R.string.lobby_role_swap_title))
             .check(doesNotExist())
 
-        // Activity should be finishing (navigating to lobby)
-        sc.onActivity { activity ->
-            assert(activity.isFinishing) { "PlayerActivity should be finishing after accepting role swap" }
-        }
+        onView(withText(R.string.role_viewer)).check(matches(isDisplayed()))
+        onView(withText(R.string.disconnect)).perform(click())
+        assertEquals(Lifecycle.State.DESTROYED, sc.state)
     }
 
     @Test
