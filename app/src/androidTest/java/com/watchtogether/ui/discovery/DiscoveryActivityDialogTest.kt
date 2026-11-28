@@ -1,6 +1,7 @@
 package com.watchtogether.ui.discovery
 
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.Espresso.onView
@@ -14,10 +15,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.watchtogether.R
 import org.junit.After
-import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * Instrumentation tests for the exit confirmation dialog in DiscoveryActivity.
@@ -70,13 +73,20 @@ class DiscoveryActivityDialogTest {
 
     @Test
     fun exitDialog_clickYes_finishesActivity() {
+        val destroyed = CountDownLatch(1)
+        scenario.onActivity { activity ->
+            activity.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_DESTROY) destroyed.countDown()
+            })
+        }
+
         Espresso.pressBack()
 
         onView(withText(R.string.dialog_yes))
             .inRoot(isDialog())
             .perform(click())
 
-        assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+        assertTrue("Discovery should finish after confirming exit", destroyed.await(15, TimeUnit.SECONDS))
     }
 
     @Test
