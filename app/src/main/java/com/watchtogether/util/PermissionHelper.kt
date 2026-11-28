@@ -8,34 +8,44 @@ import androidx.core.content.ContextCompat
 
 object PermissionHelper {
 
-    fun getRequiredPermissions(): Array<String> {
-        val permissions = mutableListOf<String>()
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permissions.add(Manifest.permission.NEARBY_WIFI_DEVICES)
-            permissions.add(Manifest.permission.READ_MEDIA_VIDEO)
-            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+    private val wifiPermission: String
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.NEARBY_WIFI_DEVICES
         } else {
-            permissions.add(Manifest.permission.ACCESS_FINE_LOCATION)
-            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+            Manifest.permission.ACCESS_FINE_LOCATION
         }
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            permissions.add(Manifest.permission.ACCESS_FINE_LOCATION)
+    private val videoPermission: String
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_VIDEO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
         }
 
-        return permissions.distinct().toTypedArray()
-    }
-
-    fun hasAllPermissions(context: Context): Boolean {
-        return getRequiredPermissions().all {
-            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+    fun discoveryPermissions(): Array<String> {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(wifiPermission, Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            arrayOf(wifiPermission)
         }
     }
 
-    fun getMissingPermissions(context: Context): Array<String> {
-        return getRequiredPermissions().filter {
-            ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
-        }.toTypedArray()
+    fun videoPermissions(): Array<String> {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            arrayOf(videoPermission, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        } else {
+            arrayOf(videoPermission)
+        }
     }
+
+    fun canDiscover(context: Context) = hasPermission(context, wifiPermission)
+
+    fun hasFullVideoAccess(context: Context) = hasPermission(context, videoPermission)
+
+    fun hasVideoAccess(context: Context) = hasFullVideoAccess(context) ||
+        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            hasPermission(context, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED))
+
+    private fun hasPermission(context: Context, permission: String) =
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 }

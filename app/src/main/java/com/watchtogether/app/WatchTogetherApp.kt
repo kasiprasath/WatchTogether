@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
+import com.watchtogether.BuildConfig
 import com.watchtogether.debug.AnrWatchdog
 import com.watchtogether.debug.AppLogger
 import com.watchtogether.debug.CrashHandler
@@ -13,38 +14,29 @@ import timber.log.Timber
 
 class WatchTogetherApp : Application() {
 
-    lateinit var fileLogger: FileLogger
+    var fileLogger: FileLogger? = null
         private set
     private var anrWatchdog: AnrWatchdog? = null
 
     override fun onCreate() {
         super.onCreate()
         instance = this
-        initializeLogging()
+        if (BuildConfig.DEBUG) {
+            initializeLogging()
+        }
         createNotificationChannels()
     }
 
     private fun initializeLogging() {
         DebugConfig.init(this)
-        fileLogger = FileLogger(this)
-        AppLogger.init(fileLogger)
-
-        if (isDebugBuild()) {
-            Timber.plant(Timber.DebugTree())
-        }
-
-        val crashHandler = CrashHandler(fileLogger)
-        crashHandler.install()
-
-        if (isDebugBuild()) {
-            anrWatchdog = AnrWatchdog(fileLogger).apply { start() }
-        }
+        val logger = FileLogger(this)
+        fileLogger = logger
+        AppLogger.init(logger)
+        Timber.plant(Timber.DebugTree())
+        CrashHandler(logger).install()
+        anrWatchdog = AnrWatchdog(logger).apply { start() }
 
         Timber.d("WatchTogether logging initialized (mode=${DebugConfig.getMode().label})")
-    }
-
-    private fun isDebugBuild(): Boolean {
-        return applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
     }
 
     override fun onTerminate() {

@@ -58,7 +58,7 @@ class SyncServer(port: Int = DEFAULT_PORT) : NanoWSD(port) {
     private fun startHeartbeat() {
         heartbeatTimer?.cancel()
         heartbeatTimer = Timer("SyncHeartbeat", true).apply {
-            scheduleAtFixedRate(object : TimerTask() {
+            schedule(object : TimerTask() {
                 override fun run() {
                     try {
                         broadcastMessage(SyncMessage.Heartbeat(System.currentTimeMillis()))

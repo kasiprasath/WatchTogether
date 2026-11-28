@@ -17,6 +17,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.watchtogether.R
+import com.watchtogether.ui.setContentViewWithInsets
 import com.watchtogether.data.model.SyncMessage
 import com.watchtogether.databinding.ActivityLobbyBinding
 import com.watchtogether.debug.AppLogger
@@ -84,7 +85,7 @@ class LobbyActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLobbyBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentViewWithInsets(binding.root)
 
         hostAddress = intent.getStringExtra(DiscoveryActivity.EXTRA_HOST_ADDRESS)
         isHost = intent.getBooleanExtra(DiscoveryActivity.EXTRA_IS_HOST, false)
@@ -167,7 +168,7 @@ class LobbyActivity : AppCompatActivity() {
                     runOnUiThread {
                         val count = streamingService?.syncClientCount ?: 0
                         binding.connectionInfo.text = if (count > 0) {
-                            getString(R.string.lobby_viewers_connected, count)
+                            resources.getQuantityString(R.plurals.lobby_viewers_connected, count, count)
                         } else {
                             getString(R.string.waiting_for_viewers)
                         }
@@ -297,7 +298,7 @@ class LobbyActivity : AppCompatActivity() {
         startPreBuffering(videoMessage)
 
         var secondsLeft = BUFFER_COUNTDOWN_SECONDS
-        binding.countdownNumber.text = secondsLeft.toString()
+        binding.countdownNumber.text = getString(R.string.countdown_number, secondsLeft)
         binding.countdownLabel.text = getString(R.string.lobby_buffering)
 
         countdownRunnable?.let { mainHandler.removeCallbacks(it) }
@@ -306,7 +307,7 @@ class LobbyActivity : AppCompatActivity() {
             override fun run() {
                 secondsLeft--
                 if (secondsLeft > 0) {
-                    binding.countdownNumber.text = secondsLeft.toString()
+                    binding.countdownNumber.text = getString(R.string.countdown_number, secondsLeft)
                     binding.countdownLabel.text = getString(R.string.lobby_starting_in, secondsLeft)
                     AppLogger.d(LogTag.STREAM_SERVER, "Buffer countdown: ${secondsLeft}s, buffered=${preBufferedMs}ms")
                     mainHandler.postDelayed(this, 1000)
@@ -378,7 +379,7 @@ class LobbyActivity : AppCompatActivity() {
         binding.countdownState.visibility = View.VISIBLE
         binding.btnRequestHost.isEnabled = false
 
-        binding.countdownNumber.text = seconds.toString()
+        binding.countdownNumber.text = getString(R.string.countdown_number, seconds)
         binding.countdownLabel.text = if (seconds > 0) {
             getString(R.string.lobby_starting_in, seconds)
         } else {

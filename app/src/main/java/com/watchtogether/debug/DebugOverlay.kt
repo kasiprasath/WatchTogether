@@ -1,5 +1,6 @@
 package com.watchtogether.debug
 
+import androidx.core.graphics.toColorInt
 import android.content.Context
 import android.graphics.Color
 import android.util.AttributeSet
@@ -36,7 +37,7 @@ class DebugOverlay @JvmOverloads constructor(
     }
 
     init {
-        setBackgroundColor(Color.parseColor("#AA000000"))
+        setBackgroundColor("#AA000000".toColorInt())
         val padding = dpToPx(6)
         setPadding(padding, padding, padding, padding)
 
@@ -47,7 +48,7 @@ class DebugOverlay @JvmOverloads constructor(
         addView(logContainer)
 
         // Header
-        addTextLine("[DEBUG OVERLAY - TEST MODE]", Color.parseColor("#FF9800"))
+        addTextLine("[DEBUG OVERLAY - TEST MODE]", "#FF9800".toColorInt())
 
         visibility = if (DebugConfig.isTestMode()) VISIBLE else GONE
     }
@@ -69,15 +70,15 @@ class DebugOverlay @JvmOverloads constructor(
     }
 
     fun addError(message: String) {
-        addEvent("ERROR: $message", Color.parseColor("#FF5252"))
+        addEvent("ERROR: $message", "#FF5252".toColorInt())
     }
 
     fun addWarning(message: String) {
-        addEvent("WARN: $message", Color.parseColor("#FFD740"))
+        addEvent("WARN: $message", "#FFD740".toColorInt())
     }
 
     fun addInfo(message: String) {
-        addEvent("INFO: $message", Color.parseColor("#69F0AE"))
+        addEvent("INFO: $message", "#69F0AE".toColorInt())
     }
 
     private fun shouldShowEntry(entry: LogEntry): Boolean {
@@ -94,17 +95,17 @@ class DebugOverlay @JvmOverloads constructor(
 
     private fun addLogLine(entry: LogEntry) {
         val color = when (entry.level) {
-            LogEntry.Level.ERROR, LogEntry.Level.CRASH -> Color.parseColor("#FF5252")
-            LogEntry.Level.WARN -> Color.parseColor("#FFD740")
-            LogEntry.Level.INFO -> Color.parseColor("#69F0AE")
-            LogEntry.Level.DEBUG -> Color.parseColor("#B0BEC5")
+            LogEntry.Level.ERROR, LogEntry.Level.CRASH -> "#FF5252".toColorInt()
+            LogEntry.Level.WARN -> "#FFD740".toColorInt()
+            LogEntry.Level.INFO -> "#69F0AE".toColorInt()
+            LogEntry.Level.DEBUG -> "#B0BEC5".toColorInt()
         }
         val text = "${entry.level.label}/${entry.tag.value}: ${entry.message}"
         addTextLine(text, color)
         if (entry.throwable != null) {
             val trace = entry.throwable
             val shortTrace = trace.lines().take(5).joinToString("\n")
-            addTextLine(shortTrace, Color.parseColor("#EF9A9A"))
+            addTextLine(shortTrace, "#EF9A9A".toColorInt())
         }
     }
 

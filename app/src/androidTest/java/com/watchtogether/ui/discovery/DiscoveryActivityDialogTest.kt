@@ -70,7 +70,7 @@ class DiscoveryActivityDialogTest {
     fun exitDialog_clickYes_finishesActivity() {
         Espresso.pressBack()
 
-        onView(withText(android.R.string.yes))
+        onView(withText(R.string.dialog_yes))
             .inRoot(isDialog())
             .perform(click())
 
@@ -84,7 +84,7 @@ class DiscoveryActivityDialogTest {
     fun exitDialog_clickNo_dismissesDialogAndKeepsActivity() {
         Espresso.pressBack()
 
-        onView(withText(android.R.string.no))
+        onView(withText(R.string.dialog_no))
             .inRoot(isDialog())
             .perform(click())
 
@@ -139,7 +139,7 @@ class DiscoveryActivityDialogTest {
     fun exitDialog_afterDismiss_canBeShownAgain() {
         // Show and dismiss
         Espresso.pressBack()
-        onView(withText(android.R.string.no))
+        onView(withText(R.string.dialog_no))
             .inRoot(isDialog())
             .perform(click())
 

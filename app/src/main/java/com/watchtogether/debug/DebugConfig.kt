@@ -2,6 +2,7 @@ package com.watchtogether.debug
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 /**
  * Runtime configuration for TEST/LIVE operational modes.
@@ -19,7 +20,7 @@ object DebugConfig {
     private const val KEY_MODE = "operational_mode"
 
     @Volatile
-    private var currentMode: Mode = Mode.TEST
+    private var currentMode: Mode = Mode.LIVE
 
     private var prefs: SharedPreferences? = null
     private val listeners = java.util.concurrent.CopyOnWriteArrayList<(Mode) -> Unit>()
@@ -45,7 +46,7 @@ object DebugConfig {
 
     fun setMode(mode: Mode) {
         currentMode = mode
-        prefs?.edit()?.putString(KEY_MODE, mode.name)?.apply()
+        prefs?.edit { putString(KEY_MODE, mode.name) }
         listeners.forEach { it(mode) }
     }
 

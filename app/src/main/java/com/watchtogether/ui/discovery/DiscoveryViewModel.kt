@@ -48,7 +48,7 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
                             connectionState = state,
                             connectedDeviceName = name
                         )
-                        saveCurrentConnection(state, name)
+                        saveCurrentConnection(name)
                     }
                     is WifiDirectManager.ConnectionState.Disconnected -> {
                         pendingConnectionDevice = null
@@ -127,7 +127,7 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
         return connectedPeer?.name
     }
 
-    private fun saveCurrentConnection(state: WifiDirectManager.ConnectionState, deviceName: String?) {
+    private fun saveCurrentConnection(deviceName: String?) {
         val device = pendingConnectionDevice
         if (device != null) {
             historyManager.addEntry(device.name, device.address)
@@ -144,7 +144,6 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     override fun onCleared() {
-        super.onCleared()
         wifiDirectManager.cleanup()
     }
 

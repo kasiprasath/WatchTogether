@@ -1,6 +1,8 @@
 package com.watchtogether.ui.discovery
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -14,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.watchtogether.BuildConfig
 import com.watchtogether.R
 import com.watchtogether.data.model.DeviceInfo
 import com.watchtogether.databinding.ActivityDiscoveryBinding
@@ -24,6 +27,7 @@ import com.watchtogether.ui.debug.DebugActivity
 import com.watchtogether.ui.library.VideoLibraryActivity
 import com.watchtogether.ui.lobby.LobbyActivity
 import com.watchtogether.ui.player.PlayerActivity
+import com.watchtogether.ui.setContentViewWithInsets
 import com.watchtogether.util.PermissionHelper
 import kotlinx.coroutines.launch
 
@@ -38,9 +42,8 @@ class DiscoveryActivity : AppCompatActivity() {
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        val allGranted = permissions.values.all { it }
-        if (allGranted) {
+    ) {
+        if (PermissionHelper.canDiscover(this)) {
             viewModel.startDiscovery()
         } else {
             Toast.makeText(this, "Permissions required for Wi-Fi Direct", Toast.LENGTH_LONG).show()
@@ -50,7 +53,7 @@ class DiscoveryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityDiscoveryBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentViewWithInsets(binding.root)
         setupUI()
         setupBackPressHandler()
         observeState()
@@ -69,8 +72,8 @@ class DiscoveryActivity : AppCompatActivity() {
         exitDialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.exit_dialog_title)
             .setMessage(R.string.exit_dialog_message)
-            .setNegativeButton(android.R.string.no, null)
-            .setPositiveButton(android.R.string.yes) { _, _ ->
+            .setNegativeButton(R.string.dialog_no, null)
+            .setPositiveButton(R.string.dialog_yes) { _, _ ->
                 AppLogger.d(LogTag.UI, "User confirmed exit")
                 finishAffinity()
             }
@@ -79,6 +82,16 @@ class DiscoveryActivity : AppCompatActivity() {
     }
 
     private fun setupUI() {
+        binding.toolbar.menu.add(R.string.privacy_policy).setOnMenuItemClickListener {
+            val policy = Uri.parse("https://github.com/kasiprasath/WatchTogether/blob/main/PRIVACY.md")
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, policy))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(this, R.string.privacy_policy_browser_unavailable, Toast.LENGTH_LONG).show()
+            }
+            true
+        }
+
         deviceAdapter = DeviceAdapter { device ->
             onDeviceClicked(device)
         }
@@ -123,11 +136,12 @@ class DiscoveryActivity : AppCompatActivity() {
             checkPermissionsAndDiscover()
         }
 
-        // Hidden debug screen access: long-press on the app title in the connection card
-        binding.connectionCardTitle.setOnLongClickListener {
-            AppLogger.d(LogTag.UI, "Debug screen opened via long-press")
-            startActivity(Intent(this, DebugActivity::class.java))
-            true
+        if (BuildConfig.DEBUG) {
+            binding.connectionCardTitle.setOnLongClickListener {
+                AppLogger.d(LogTag.UI, "Debug screen opened via long-press")
+                startActivity(Intent(this, DebugActivity::class.java))
+                true
+            }
         }
     }
 
@@ -229,8 +243,8 @@ class DiscoveryActivity : AppCompatActivity() {
     }
 
     private fun launchAsHost() {
-        if (!PermissionHelper.hasAllPermissions(this)) {
-            permissionLauncher.launch(PermissionHelper.getRequiredPermissions())
+        if (!PermissionHelper.canDiscover(this)) {
+            permissionLauncher.launch(PermissionHelper.discoveryPermissions())
             return
         }
         val state = viewModel.uiState.value.connectionState
@@ -249,10 +263,10 @@ class DiscoveryActivity : AppCompatActivity() {
     }
 
     private fun checkPermissionsAndDiscover() {
-        if (PermissionHelper.hasAllPermissions(this)) {
+        if (PermissionHelper.canDiscover(this)) {
             viewModel.startDiscovery()
         } else {
-            permissionLauncher.launch(PermissionHelper.getRequiredPermissions())
+            permissionLauncher.launch(PermissionHelper.discoveryPermissions())
         }
     }
 

@@ -3,6 +3,8 @@ package com.watchtogether.data.model
 import android.net.Uri
 import android.os.Parcel
 import android.os.Parcelable
+import androidx.core.os.ParcelCompat
+import java.util.Locale
 
 data class VideoItem(
     val id: Long,
@@ -24,9 +26,9 @@ data class VideoItem(
             val minutes = (totalSeconds % 3600) / 60
             val seconds = totalSeconds % 60
             return if (hours > 0) {
-                String.format("%d:%02d:%02d", hours, minutes, seconds)
+                String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
             } else {
-                String.format("%02d:%02d", minutes, seconds)
+                String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
             }
         }
 
@@ -36,23 +38,23 @@ data class VideoItem(
             val mb = kb / 1024.0
             val gb = mb / 1024.0
             return when {
-                gb >= 1.0 -> String.format("%.1f GB", gb)
-                mb >= 1.0 -> String.format("%.1f MB", mb)
-                else -> String.format("%.0f KB", kb)
+                gb >= 1.0 -> String.format(Locale.getDefault(), "%.1f GB", gb)
+                mb >= 1.0 -> String.format(Locale.getDefault(), "%.1f MB", mb)
+                else -> String.format(Locale.getDefault(), "%.0f KB", kb)
             }
         }
 
     constructor(parcel: Parcel) : this(
         id = parcel.readLong(),
         title = parcel.readString() ?: "",
-        uri = parcel.readParcelable(Uri::class.java.classLoader) ?: Uri.EMPTY,
+        uri = ParcelCompat.readParcelable(parcel, Uri::class.java.classLoader, Uri::class.java) ?: Uri.EMPTY,
         path = parcel.readString() ?: "",
         duration = parcel.readLong(),
         size = parcel.readLong(),
         mimeType = parcel.readString() ?: "",
         dateAdded = parcel.readLong(),
         folderName = parcel.readString() ?: "",
-        thumbnailUri = parcel.readParcelable(Uri::class.java.classLoader)
+        thumbnailUri = ParcelCompat.readParcelable(parcel, Uri::class.java.classLoader, Uri::class.java)
     )
 
     override fun writeToParcel(parcel: Parcel, flags: Int) {

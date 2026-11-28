@@ -3,6 +3,7 @@ package com.watchtogether.ui.library
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
@@ -10,10 +11,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import com.watchtogether.R
+import com.watchtogether.ui.setContentViewWithInsets
 import com.watchtogether.data.model.VideoItem
 import com.watchtogether.databinding.ActivityVideoLibraryBinding
 import com.watchtogether.ui.discovery.DiscoveryActivity
+import com.watchtogether.ui.library.VideoLibraryViewModel.Filter
 import com.watchtogether.ui.player.PlayerActivity
+import com.watchtogether.util.PermissionHelper
 import kotlinx.coroutines.launch
 
 class VideoLibraryActivity : AppCompatActivity() {
@@ -25,17 +29,32 @@ class VideoLibraryActivity : AppCompatActivity() {
     private var isHost: Boolean = false
     private var hostAddress: String? = null
     private var currentFolders: List<String> = emptyList()
+    private val requestVideoAccess = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        refreshVideos()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityVideoLibraryBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentViewWithInsets(binding.root)
 
         isHost = intent.getBooleanExtra(DiscoveryActivity.EXTRA_IS_HOST, false)
         hostAddress = intent.getStringExtra(DiscoveryActivity.EXTRA_HOST_ADDRESS)
 
         setupUI()
         observeState()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshVideos()
+    }
+
+    private fun refreshVideos() {
+        binding.manageVideoAccess.visibility =
+            if (PermissionHelper.hasFullVideoAccess(this)) View.GONE else View.VISIBLE
         viewModel.loadVideos()
     }
 
@@ -45,6 +64,9 @@ class VideoLibraryActivity : AppCompatActivity() {
         supportActionBar?.title = getString(R.string.video_library)
 
         binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.manageVideoAccess.setOnClickListener {
+            requestVideoAccess.launch(PermissionHelper.videoPermissions())
+        }
 
         videoAdapter = VideoAdapter { video ->
             onVideoSelected(video)
@@ -60,8 +82,9 @@ class VideoLibraryActivity : AppCompatActivity() {
             viewModel.loadVideos()
         }
 
-        binding.chipAll.setOnClickListener { viewModel.filterByFolder(null) }
-        binding.chipRecent.setOnClickListener { viewModel.showRecent() }
+        binding.chipGroupFolders.isSelectionRequired = true
+        binding.chipAll.setOnClickListener { viewModel.selectFilter(Filter.All) }
+        binding.chipRecent.setOnClickListener { viewModel.selectFilter(Filter.Recent) }
     }
 
     private fun observeState() {
@@ -78,7 +101,8 @@ class VideoLibraryActivity : AppCompatActivity() {
         binding.swipeRefresh.isRefreshing = state.isLoading
 
         if (state.videos.isEmpty() && !state.isLoading) {
-            binding.emptyState.visibility = View.VISIBLE
+            binding.emptyState.visibility =
+                if (PermissionHelper.hasVideoAccess(this)) View.VISIBLE else View.GONE
             binding.recyclerVideos.visibility = View.GONE
         } else {
             binding.emptyState.visibility = View.GONE
@@ -95,11 +119,18 @@ class VideoLibraryActivity : AppCompatActivity() {
                 val chip = com.google.android.material.chip.Chip(this).apply {
                     text = folder
                     isCheckable = true
-                    setOnClickListener { viewModel.filterByFolder(folder) }
+                    setOnClickListener { viewModel.selectFilter(Filter.Folder(folder)) }
                 }
                 binding.chipGroupFolders.addView(chip)
             }
         }
+        val checkedChipId = when (val filter = state.filter) {
+            Filter.All -> binding.chipAll.id
+            Filter.Recent -> binding.chipRecent.id
+            is Filter.Folder -> binding.chipGroupFolders
+                .getChildAt(2 + state.folders.indexOf(filter.name)).id
+        }
+        binding.chipGroupFolders.check(checkedChipId)
     }
 
     private fun onVideoSelected(video: VideoItem) {

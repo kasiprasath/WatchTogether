@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">WatchTogether</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_browser_unavailable">A browser is required to open the privacy policy.</string>
 
     <!-- Discovery Screen -->
     <string name="host_session">Host Session</string>
@@ -24,9 +26,10 @@
     <!-- Exit Dialog -->
     <string name="exit_dialog_title">Exit</string>
     <string name="exit_dialog_message">Are you sure you want to exit?</string>
+    <string name="dialog_yes">Yes</string>
+    <string name="dialog_no">No</string>
 
     <!-- Lobby -->
-    <string name="lobby_title">Lobby</string>
     <string name="lobby_waiting_for_host">Waiting for host to select a video\u2026</string>
     <string name="lobby_buffering">Buffering stream\u2026</string>
     <string name="lobby_starting_in">Starting in %d\u2026</string>
@@ -39,13 +42,17 @@
     <string name="lobby_host_selecting">Host is selecting a video\u2026</string>
     <string name="lobby_select_video">Select a Video</string>
     <string name="lobby_host_ready">Select a video to start streaming</string>
-    <string name="lobby_viewers_connected">%d viewer(s) in lobby</string>
+    <plurals name="lobby_viewers_connected">
+        <item quantity="one">%d viewer in lobby</item>
+        <item quantity="other">%d viewers in lobby</item>
+    </plurals>
 
     <!-- Video Library -->
     <string name="video_library">Video Library</string>
     <string name="all_videos">All</string>
     <string name="recent">Recent</string>
     <string name="no_videos_found">No videos found</string>
+    <string name="manage_video_access">Manage video access</string>
 
     <!-- Player -->
     <string name="role_host">Host</string>
@@ -53,12 +60,16 @@
     <string name="waiting_for_viewers">Waiting for viewers…</string>
     <string name="connecting_to_host">Connecting to host…</string>
     <string name="connected_to_host">Connected to host</string>
-    <string name="viewers_connected">%d viewer(s) connected</string>
+    <plurals name="viewers_connected">
+        <item quantity="one">%d viewer connected</item>
+        <item quantity="other">%d viewers connected</item>
+    </plurals>
+    <string name="countdown_number">%d</string>
     <string name="playback_error">Playback error: %s</string>
+    <string name="playback_error_debug">%1$s\n\n%2$s</string>
     <string name="back">Back</string>
 
     <!-- Notifications -->
-    <string name="streaming_notification_title">WatchTogether</string>
     <string name="streaming_notification_text">Streaming video to connected devices</string>
 
     <!-- Debug Screen -->

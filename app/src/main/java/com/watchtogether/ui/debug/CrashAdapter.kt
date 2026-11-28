@@ -1,6 +1,6 @@
 package com.watchtogether.ui.debug
 
-import android.graphics.Color
+import androidx.core.graphics.toColorInt
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.TextView
@@ -21,7 +21,7 @@ class CrashAdapter : ListAdapter<String, CrashAdapter.CrashViewHolder>(CrashDiff
 
     override fun onBindViewHolder(holder: CrashViewHolder, position: Int) {
         holder.textView.text = getItem(position)
-        holder.textView.setTextColor(Color.parseColor("#F44336"))
+        holder.textView.setTextColor("#F44336".toColorInt())
     }
 
     class CrashDiffCallback : DiffUtil.ItemCallback<String>() {
